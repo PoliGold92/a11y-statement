@@ -17,74 +17,103 @@ interface DemoLine {
 }
 
 export const site = {
-  name: 'rosetta-template',
-  packageName: 'rosetta-template',
-  mainExport: 'createEmitter',
-  version: '0.0',
-  tagline: 'One-line pitch of your library.',
+  name: 'a11y-statement',
+  packageName: '@poligold/a11y-statement',
+  mainExport: 'evaluate',
+  version: '0.1',
+  tagline: 'From axe-core results to an honest accessibility statement.',
   description:
-    'Two sentences on what it does and for whom. Replace this text, the features, the examples and the API list.',
-  repo: 'https://github.com/PoliGold92/rosetta',
-  npm: 'https://www.npmjs.com/package/rosetta-template',
+    'Maps axe-core findings to the web clauses of EN 301 549 (WCAG 2.2 AA) and computes a conformance status that never claims more than the tests can prove. Pure TypeScript, zero dependencies, any framework.',
+  repo: 'https://github.com/PoliGold92/a11y-statement',
+  npm: 'https://www.npmjs.com/package/@poligold/a11y-statement',
   requirements:
     'Requires Node.js 22 or newer, or any modern browser. Ships ESM and CommonJS with type definitions.',
-  badges: ['MIT', 'Zero dependencies', 'ESM + CJS', 'TypeScript'],
+  badges: ['MIT', 'Zero dependencies', 'EN 301 549 v3.2.1 and v4.1.1', 'TypeScript'],
   stats: [
     { value: 0, label: 'dependencies', suffix: '' },
-    { value: 100, label: 'test coverage', suffix: '%' },
-    { value: 2, label: 'module formats', suffix: '' },
+    { value: 55, label: 'EN 301 549 web clauses', suffix: '' },
+    { value: 2, label: 'standard editions', suffix: '' },
   ] as readonly Stat[],
   featuresTitle: 'Why this library',
-  featuresLead: 'Three to six reasons, each in one sentence.',
+  featuresLead: 'It does the mapping and the maths. You keep your scanner.',
   features: [
-    { icon: '◇', title: 'Any framework', text: 'Plain TypeScript with no framework imports.' },
+    {
+      icon: '◇',
+      title: 'Bring your own axe results',
+      text: 'Takes the JSON from axe-core, Playwright or CI. No browser, no jsdom, no network.',
+    },
     {
       icon: '▣',
-      title: 'Tiny and tree-shakeable',
-      text: 'ESM and CommonJS, side-effect free, fully typed.',
+      title: 'EN 301 549 v3.2.1 and v4.1.1',
+      text: 'Every web clause of chapter 9, including the six WCAG 2.2 criteria added in v4.1.1.',
     },
     {
       icon: '🛡',
-      title: 'Supply chain you can audit',
-      text: 'Published from CI with provenance and a CycloneDX SBOM.',
+      title: 'Never over-claims',
+      text: 'Automatic tests alone give "unverified". Fully compliant needs a manual result for every clause.',
     },
   ],
   demo: [
     {
-      code: "emitter.emit('saved', { id: '42' })",
-      out: 'listener received { id: "42" }',
+      code: 'evaluate(mapToClauses(findings)).status',
+      out: '"unverified"',
       ok: true,
     },
   ] as readonly DemoLine[],
   install: [
-    { label: 'npm', code: 'npm install rosetta-template' },
-    { label: 'pnpm', code: 'pnpm add rosetta-template' },
-    { label: 'yarn', code: 'yarn add rosetta-template' },
-    { label: 'bun', code: 'bun add rosetta-template' },
+    { label: 'npm', code: 'npm install @poligold/a11y-statement' },
+    { label: 'pnpm', code: 'pnpm add @poligold/a11y-statement' },
+    { label: 'yarn', code: 'yarn add @poligold/a11y-statement' },
+    { label: 'bun', code: 'bun add @poligold/a11y-statement' },
     {
       label: 'Browser',
-      code: `<script type="module">\n  import { createEmitter } from 'https://esm.sh/rosetta-template';\n</script>`,
+      code: `<script type="module">\n  import { evaluate } from 'https://esm.sh/@poligold/a11y-statement';\n</script>`,
     },
   ],
   examples: [
     {
       label: 'Node.js',
       language: 'ts',
-      file: 'index.ts',
-      code: `import { createEmitter } from 'rosetta-template';
+      file: 'statement.ts',
+      code: `import { evaluate, mapToClauses, parseAxeResults } from '@poligold/a11y-statement';
 
-const emitter = createEmitter<{ saved: { id: string } }>();
-const stop = emitter.on('saved', ({ id }) => { console.log(id); });
-emitter.emit('saved', { id: '42' });
-stop();`,
+const parsed = parseAxeResults(axeResults);
+if (!parsed.ok) throw new Error(parsed.error.message);
+
+const conformance = evaluate(mapToClauses(parsed.value), { manual, exemptions });
+console.log(conformance.status, conformance.failing.map((c) => c.clause));`,
     },
   ],
   api: [
     {
-      name: 'createEmitter<Events>()',
-      returns: 'Emitter<Events>',
-      text: 'Creates a typed event emitter with on, off, emit, clear and listenerCount.',
+      name: 'parseAxeResults(input)',
+      returns: 'Result<Finding[], ParseError>',
+      text: 'Reads the object returned by axe.run (or its JSON) into findings with their WCAG criteria.',
+    },
+    {
+      name: 'mapToClauses(findings, options?)',
+      returns: 'ClauseResult[]',
+      text: 'Links findings to the web clauses of EN 301 549 v3.2.1 or v4.1.1, one entry per clause.',
+    },
+    {
+      name: 'evaluate(clauses, options?)',
+      returns: 'Conformance',
+      text: 'Combines automatic results, manual checks and exemptions into a status and per-clause states.',
+    },
+    {
+      name: 'clauseCatalog(standard)',
+      returns: 'ClauseInfo[]',
+      text: 'The clause list of an edition of the standard.',
     },
   ],
-  faq: [{ q: 'Replace me?', a: 'Yes. Write the questions your users actually ask.' }],
+  faq: [
+    {
+      q: 'Can it tell me my site is fully compliant?',
+      a: 'Only if you supply a manual check for every clause. axe-core covers only part of each criterion, so automatic results alone give "unverified".',
+    },
+    {
+      q: 'Is this legal advice?',
+      a: 'No. It is not affiliated with AgID or the European Commission. Have a specialist review your statement.',
+    },
+  ],
 } as const;
