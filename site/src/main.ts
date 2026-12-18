@@ -25,6 +25,7 @@ app.innerHTML = `
       <a href="#playground">Playground</a>
       <a href="#install">Install</a>
       <a href="#examples">Examples</a>
+      <a href="#guides">Guides</a>
       <a href="#api">API</a>
     </nav>
     <div class="header-actions">
@@ -115,7 +116,16 @@ app.innerHTML = `
     </div>
   </section>
 
-  <section class="section" id="api">
+  <section class="section" id="guides">
+    <div class="wrap narrow">
+      <h2 class="reveal">Guides</h2>
+      <div class="faq reveal">
+        ${site.guides.map((item) => `<details><summary>${escapeHtml(item.title)}</summary><p>${escapeHtml(item.text)}</p></details>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="api">
     <div class="wrap narrow">
       <h2 class="reveal">API</h2>
       <div class="api reveal">

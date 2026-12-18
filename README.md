@@ -21,7 +21,13 @@
 **a11y-statement** takes the results of [axe-core](https://github.com/dequelabs/axe-core), links each finding to the web clauses of **EN 301 549** (WCAG 2.2 AA), and computes a conformance status that never claims more than your tests can prove. It is plain TypeScript with no dependencies: no browser, no network, no framework.
 
 ```ts
-import { evaluate, mapToClauses, parseAxeResults } from '@poligold/a11y-statement';
+import {
+  buildStatement,
+  evaluate,
+  mapToClauses,
+  parseAxeResults,
+  renderHtml,
+} from '@poligold/a11y-statement';
 
 const parsed = parseAxeResults(axeResults);
 if (!parsed.ok) throw new Error(parsed.error.message);
@@ -29,6 +35,9 @@ if (!parsed.ok) throw new Error(parsed.error.message);
 const conformance = evaluate(mapToClauses(parsed.value));
 conformance.status; // 'unverified' until every clause has a manual result
 conformance.failing.map((c) => c.clause); // ['9.1.1.1']
+
+const statement = buildStatement(conformance, meta); // plain JSON data
+const html = renderHtml(statement, { document: true }); // accessible HTML page
 ```
 
 ## Why
@@ -40,7 +49,7 @@ conformance.failing.map((c) => c.clause); // ['9.1.1.1']
 - **Tiny and safe.** Zero runtime dependencies, side-effect free, SSR-safe, ESM and CommonJS with types.
 
 > [!IMPORTANT]
-> This library is **not legal advice** and is not affiliated with AgID or the European Commission. A clean automatic run is a starting point, never a certificate. Version 0.1 covers mapping and evaluation; generating the HTML statement (AGID and EU formats) arrives in 0.2, see the [roadmap](#roadmap).
+> This library is **not legal advice** and is not affiliated with AgID or the European Commission. A clean automatic run is a starting point, never a certificate. The statement layout follows the EU model (Implementing Decision (EU) 2018/1523). The AGID layout and a legal and language review of the Italian text are still to come, see the [roadmap](#roadmap). Until then treat the Italian text as a draft.
 
 ## Install
 
@@ -152,7 +161,9 @@ Every function is pure and returns plain data.
 
 ## How we know it is right
 
-- 34 tests; 100% line and function coverage, 97% branch, with a 90% gate in CI.
+- 63 tests; 100% line and function coverage, 97% branch, with a 90% gate in CI.
+- The generated HTML uses semantic landmarks, a single `h1`, a language attribute and plain tables; it was audited with axe-core during development (WCAG 2.2 A/AA, English and Italian) with no violations. Colour contrast is not checked because the output carries no styles.
+- Hostile input (`<script>`, `javascript:` and `data:` addresses) is covered by tests.
 - The clause catalog is checked against the structure of the standard: 50 clauses in v3.2.1 (30 A, 20 AA), 55 in v4.1.1 (the six WCAG 2.2 additions, minus 4.1.1 Parsing).
 - A dedicated suite tests the honesty contract: automatic results alone can never produce `fully-compliant`.
 
@@ -163,7 +174,8 @@ Zero runtime dependencies. CI runs CodeQL, Semgrep and Trivy and blocks on high 
 ## Roadmap
 
 - [x] 0.1: parse axe-core results, EN 301 549 clause catalog (v3.2.1, v4.1.1), mapping, evaluation, exemptions
-- [ ] 0.2: statement model and JSON Schema, accessible HTML renderer for the EU and AGID formats (it, en), audit report
+- [x] 0.2: statement model and JSON Schema, accessible HTML renderer for the EU layout (it, en), audit report
+- [ ] 0.2.x: AGID layout, once the official model for private operators is verified
 - [ ] 0.3: `<accessibility-statement>` Lit component (separate package), documentation site with playground
 - [ ] 0.4: input adapters for other scanners, statement diff, manual results from files
 - [ ] 1.0: stable API after a legal and language review of the texts
