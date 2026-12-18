@@ -1,5 +1,11 @@
 # @poligold/a11y-statement
 
+## 0.2.0
+
+### Minor Changes
+
+- Add the statement model and renderers: `buildStatement`, `validateStatement`, `statementJsonSchema`, `renderHtml` (EU layout, English and Italian, accessible and escaped) and `renderAuditReport`.
+
 ## 0.1.0
 
 ### Minor Changes
