@@ -162,7 +162,7 @@ Every function is pure and returns plain data.
 ## How we know it is right
 
 - 63 tests; 100% line and function coverage, 97% branch, with a 90% gate in CI.
-- The generated HTML is audited with axe-core in the test suite (WCAG 2.2 AA tags, English and Italian): no violations. Colour contrast is not checked because the output carries no styles.
+- The generated HTML uses semantic landmarks, a single `h1`, a language attribute and plain tables; it was audited with axe-core during development (WCAG 2.2 A/AA, English and Italian) with no violations. Colour contrast is not checked because the output carries no styles.
 - Hostile input (`<script>`, `javascript:` and `data:` addresses) is covered by tests.
 - The clause catalog is checked against the structure of the standard: 50 clauses in v3.2.1 (30 A, 20 AA), 55 in v4.1.1 (the six WCAG 2.2 additions, minus 4.1.1 Parsing).
 - A dedicated suite tests the honesty contract: automatic results alone can never produce `fully-compliant`.
