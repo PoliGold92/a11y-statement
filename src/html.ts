@@ -1,3 +1,5 @@
+import { escapeHtml, link } from './escape.js';
+import { renderAgidHtml } from './html-agid.js';
 import { stringsFor } from './i18n.js';
 import type { Strings } from './i18n.js';
 import type { NonAccessibleItem, Statement, UnverifiedItem } from './statement.js';
@@ -6,39 +8,13 @@ import type { NonAccessibleItem, Statement, UnverifiedItem } from './statement.j
 export interface RenderOptions {
   /**
    * Statement layout. `'eu'` follows the model of Implementing Decision (EU) 2018/1523.
+   * `'agid'` follows AgID's model for private operators (Allegato 1 to the guidelines on
+   * accessibility, law 4/2004 art. 3 para. 1-bis) and is always written in Italian.
    * Defaults to `'eu'`.
    */
-  readonly profile?: 'eu';
+  readonly profile?: 'eu' | 'agid';
   /** `true` returns a complete page (`<!doctype html>`); default is a fragment to embed. */
   readonly document?: boolean;
-}
-
-/**
- * Escapes text for use in HTML content and attribute values.
- *
- * @param text - Any string.
- * @returns The string with `& < > " '` replaced by entities.
- * @example
- * ```ts
- * escapeHtml('<b>"x"</b>'); // '&lt;b&gt;&quot;x&quot;&lt;/b&gt;'
- * ```
- */
-export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-const SAFE_URL = /^https?:\/\//i;
-
-function link(url: string, label: string): string {
-  // Only http(s) links are written as links; anything else (javascript:, data:) stays plain text.
-  return SAFE_URL.test(url)
-    ? `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`
-    : escapeHtml(label);
 }
 
 function table(heading: string, rows: readonly NonAccessibleItem[], s: Strings): string {
@@ -79,6 +55,7 @@ function unverifiedList(rows: readonly UnverifiedItem[], s: Strings): string {
  * ```
  */
 export function renderHtml(statement: Statement, options: RenderOptions = {}): string {
+  if (options.profile === 'agid') return renderAgidHtml(statement, options.document === true);
   const s = stringsFor(statement.locale);
   const scope = statement.scope
     .map((item) => `<li>${escapeHtml(s.kind[item.kind])}: ${link(item.url, item.name)}</li>`)
@@ -133,3 +110,5 @@ ${fragment}
 </html>
 `;
 }
+
+export { escapeHtml };
