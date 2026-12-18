@@ -1,6 +1,5 @@
 {
   "name": "@poligold/a11y-statement",
-  "private": true,
   "version": "0.0.0",
   "description": "Turn axe-core results into an EN 301 549 clause mapping and an honest accessibility statement (AGID and EU formats). Framework-agnostic TypeScript.",
   "keywords": [
