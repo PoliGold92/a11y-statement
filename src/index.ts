@@ -32,6 +32,7 @@ export { renderAuditReport } from './report.js';
 export type { ReportFormat } from './report.js';
 export { buildStatement, statementJsonSchema, validateStatement } from './statement.js';
 export type {
+  AgidInfo,
   Locale,
   NonAccessibleItem,
   ScopeItem,

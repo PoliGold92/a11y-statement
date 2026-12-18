@@ -167,7 +167,7 @@ console.log(conformance.status, conformance.failing.map((c) => c.clause));`,
     {
       name: 'renderHtml(statement, options?)',
       returns: 'string',
-      text: 'Renders accessible HTML in English or Italian, with every text escaped.',
+      text: "Renders accessible HTML with every text escaped: the EU layout in English or Italian, or the AgID model for private operators (profile: 'agid', always Italian).",
     },
     {
       name: 'clauseCatalog(standard)',
