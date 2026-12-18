@@ -24,3 +24,19 @@ export type {
   Result,
   StandardVersion,
 } from './types.js';
+export { renderHtml, escapeHtml } from './html.js';
+export type { RenderOptions } from './html.js';
+export { stringsFor } from './i18n.js';
+export type { Strings } from './i18n.js';
+export { renderAuditReport } from './report.js';
+export type { ReportFormat } from './report.js';
+export { buildStatement, statementJsonSchema, validateStatement } from './statement.js';
+export type {
+  Locale,
+  NonAccessibleItem,
+  ScopeItem,
+  Statement,
+  StatementMeta,
+  UnverifiedItem,
+  ValidationError,
+} from './statement.js';
