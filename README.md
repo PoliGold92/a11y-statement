@@ -1,70 +1,173 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Library banner: replace docs/assets/banner.svg" width="100%" />
+  <img src="docs/assets/banner.svg" alt="a11y-statement: from axe-core results to an honest accessibility statement" width="100%" />
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/rosetta-template"><img alt="npm version" src="https://img.shields.io/npm/v/rosetta-template?color=7c5cff&label=npm" /></a>
-  <a href="https://github.com/PoliGold92/rosetta/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/PoliGold92/rosetta/actions/workflows/ci.yml/badge.svg" /></a>
-  <a href="https://sonarcloud.io/project/overview?id=PoliGold92_rosetta"><img alt="Quality gate" src="https://sonarcloud.io/api/project_badges/measure?project=PoliGold92_rosetta&metric=alert_status" /></a>
+  <a href="https://www.npmjs.com/package/@poligold/a11y-statement"><img alt="npm version" src="https://img.shields.io/npm/v/@poligold/a11y-statement?color=7c5cff&label=npm" /></a>
+  <a href="https://github.com/PoliGold92/a11y-statement/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/PoliGold92/a11y-statement/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://sonarcloud.io/project/overview?id=PoliGold92_a11y-statement"><img alt="Quality gate" src="https://sonarcloud.io/api/project_badges/measure?project=PoliGold92_a11y-statement&metric=alert_status" /></a>
   <img alt="types included" src="https://img.shields.io/badge/types-included-3178c6" />
+  <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-2ea44f" />
   <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue" /></a>
 </p>
 
 <p align="center">
-  <a href="https://poligold92.github.io/rosetta/"><strong>Live playground</strong></a> ·
-  <a href="#install">Install</a> · <a href="#use-it-in-your-framework">Examples</a> · <a href="#api">API</a>
+  <a href="https://poligold92.github.io/a11y-statement/"><strong>Live playground</strong></a> ·
+  <a href="#install">Install</a> · <a href="#use-it-in-your-framework">Examples</a> · <a href="#api">API</a> · <a href="#roadmap">Roadmap</a>
 </p>
 
 ---
 
-> **Template.** This is the Rosetta starter for framework-agnostic libraries. Every library made from it must ship a README and a documentation site like the reference one: [eu-identifiers](https://github.com/PoliGold92/eu-identifiers). Replace this block and everything marked `Replace`.
-
-One paragraph: what the library does, for whom, and the single sentence that makes someone choose it. Then a code block that shows it in five lines.
+**a11y-statement** takes the results of [axe-core](https://github.com/dequelabs/axe-core), links each finding to the web clauses of **EN 301 549** (WCAG 2.2 AA), and computes a conformance status that never claims more than your tests can prove. It is plain TypeScript with no dependencies: no browser, no network, no framework.
 
 ```ts
-import { createEmitter } from 'rosetta-template';
+import { evaluate, mapToClauses, parseAxeResults } from '@poligold/a11y-statement';
 
-const emitter = createEmitter<{ saved: { id: string } }>();
-emitter.on('saved', ({ id }) => console.log(id));
-emitter.emit('saved', { id: '42' });
+const parsed = parseAxeResults(axeResults);
+if (!parsed.ok) throw new Error(parsed.error.message);
+
+const conformance = evaluate(mapToClauses(parsed.value));
+conformance.status; // 'unverified' until every clause has a manual result
+conformance.failing.map((c) => c.clause); // ['9.1.1.1']
 ```
 
 ## Why
 
-Three to six bullets, each a benefit and not a feature. Add an `[!IMPORTANT]` note for the main limitation, stated honestly.
+- **Built for the European Accessibility Act.** Clauses follow EN 301 549 v4.1.1 (WCAG 2.2) and v3.2.1 (WCAG 2.1); choose per run.
+- **Honest by design.** axe-core automates only part of each criterion. Automatic results alone give `unverified`; `fully-compliant` needs a manual `pass` or `not-applicable` for every clause.
+- **Bring your own scanner.** Feed it the JSON from axe-core, Playwright, Storybook or your CI. It does the mapping and the maths.
+- **Documented exemptions.** Declare failing clauses as disproportionate burden, out of scope or not yet fixed, each with a reason, as the EU model statement asks.
+- **Tiny and safe.** Zero runtime dependencies, side-effect free, SSR-safe, ESM and CommonJS with types.
+
+> [!IMPORTANT]
+> This library is **not legal advice** and is not affiliated with AgID or the European Commission. A clean automatic run is a starting point, never a certificate. Version 0.1 covers mapping and evaluation; generating the HTML statement (AGID and EU formats) arrives in 0.2, see the [roadmap](#roadmap).
 
 ## Install
 
 ```sh
-npm install rosetta-template
+npm install @poligold/a11y-statement
 ```
+
+Works with pnpm, yarn and bun too. Requires Node.js 22 or newer, or any modern browser.
 
 ## Use it in your framework
 
-One collapsible block each for Angular, React and Vue (and Node.js when it applies), with code that compiles.
+The library is plain functions, so it runs wherever your accessibility tests run.
+
+<details>
+<summary><strong>Node.js with Playwright</strong></summary>
+
+```ts
+import AxeBuilder from '@axe-core/playwright';
+import { evaluate, mapToClauses, parseAxeResults } from '@poligold/a11y-statement';
+
+const axeResults = await new AxeBuilder({ page })
+  .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+  .analyze();
+const parsed = parseAxeResults(axeResults);
+if (parsed.ok) console.log(evaluate(mapToClauses(parsed.value)).status);
+```
+
+</details>
+
+<details>
+<summary><strong>Angular</strong></summary>
+
+```ts
+import { Injectable } from '@angular/core';
+import {
+  evaluate,
+  mapToClauses,
+  parseAxeResults,
+  type Conformance,
+} from '@poligold/a11y-statement';
+
+@Injectable({ providedIn: 'root' })
+export class AccessibilityReport {
+  summarize(axeResults: unknown): Conformance | undefined {
+    const parsed = parseAxeResults(axeResults);
+    return parsed.ok ? evaluate(mapToClauses(parsed.value)) : undefined;
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><strong>React</strong></summary>
+
+```tsx
+import { useMemo } from 'react';
+import { evaluate, mapToClauses, parseAxeResults } from '@poligold/a11y-statement';
+
+export function Status({ axeResults }: { axeResults: unknown }) {
+  const status = useMemo(() => {
+    const parsed = parseAxeResults(axeResults);
+    return parsed.ok ? evaluate(mapToClauses(parsed.value)).status : 'invalid input';
+  }, [axeResults]);
+  return <p>Conformance: {status}</p>;
+}
+```
+
+</details>
+
+<details>
+<summary><strong>Vue</strong></summary>
+
+```vue
+<script setup lang="ts">
+import { computed } from 'vue';
+import { evaluate, mapToClauses, parseAxeResults } from '@poligold/a11y-statement';
+
+const props = defineProps<{ axeResults: unknown }>();
+const status = computed(() => {
+  const parsed = parseAxeResults(props.axeResults);
+  return parsed.ok ? evaluate(mapToClauses(parsed.value)).status : 'invalid input';
+});
+</script>
+
+<template>
+  <p>Conformance: {{ status }}</p>
+</template>
+```
+
+</details>
 
 ## API
 
-Every export with signature, result type, one example and the failure behaviour.
+Every function is pure and returns plain data.
+
+| Export                            | Returns                         | What it does                                                                           |
+| --------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
+| `parseAxeResults(input)`          | `Result<Finding[], ParseError>` | Reads axe-core results into findings with their WCAG criteria. Never throws.           |
+| `criteriaFromTags(tags)`          | `string[]`                      | Turns tags like `wcag143` into criterion numbers like `1.4.3`.                         |
+| `mapToClauses(findings, options)` | `ClauseResult[]`                | One entry per EN 301 549 web clause, with `fail`, `review`, `auto-pass` or `untested`. |
+| `bestPracticeFindings(findings)`  | `Finding[]`                     | Findings tied to no criterion: recommendations, not legal failures.                    |
+| `evaluate(clauses, options)`      | `Conformance`                   | Status, per-clause state, failing, exempted and unverified lists, counts.              |
+| `clauseCatalog(standard)`         | `ClauseInfo[]`                  | The 50 (v3.2.1) or 55 (v4.1.1) web clauses.                                            |
+
+**Status rules.** `fully-compliant` only when every clause has a manual `pass` or `not-applicable` and nothing fails. Failing clauses give `partially-compliant`, or `non-compliant` when at least half fail (`nonCompliantRatio`). Automatic results alone give `unverified`. A manual pass never overrides an axe violation. An exemption without a reason is ignored.
+
+**Failure behaviour.** Bad input returns `{ ok: false, error }` and never throws.
 
 ## How we know it is right
 
-Describe the test strategy and any independent reference used. Numbers, not adjectives.
+- 34 tests; 100% line and function coverage, 97% branch, with a 90% gate in CI.
+- The clause catalog is checked against the structure of the standard: 50 clauses in v3.2.1 (30 A, 20 AA), 55 in v4.1.1 (the six WCAG 2.2 additions, minus 4.1.1 Parsing).
+- A dedicated suite tests the honesty contract: automatic results alone can never produce `fully-compliant`.
 
 ## Security and supply chain
 
-Provenance, SBOM, scanners, link to `SECURITY.md`.
+Zero runtime dependencies. CI runs CodeQL, Semgrep and Trivy and blocks on high or critical findings. Releases are published from CI with npm provenance and carry a CycloneDX SBOM. See [SECURITY.md](./SECURITY.md) to report a vulnerability privately.
 
-## Roadmap, contributing, license
+## Roadmap
 
-Keep an honest checklist. Link `CONTRIBUTING.md`. State the license.
+- [x] 0.1: parse axe-core results, EN 301 549 clause catalog (v3.2.1, v4.1.1), mapping, evaluation, exemptions
+- [ ] 0.2: statement model and JSON Schema, accessible HTML renderer for the EU and AGID formats (it, en), audit report
+- [ ] 0.3: `<accessibility-statement>` Lit component (separate package), documentation site with playground
+- [ ] 0.4: input adapters for other scanners, statement diff, manual results from files
+- [ ] 1.0: stable API after a legal and language review of the texts
 
-## Documentation site checklist
+## Contributing and license
 
-- [ ] `site/src/site.config.ts` filled in (name, tagline, features, install, examples, API, FAQ)
-- [ ] `site/src/playground.ts` calls the real library
-- [ ] `docs/assets/banner.svg` and `site/public/favicon.svg` replaced
-- [ ] GitHub Pages enabled, source "GitHub Actions"
-- [ ] Opens in light and dark, keyboard works, `prefers-reduced-motion` respected
-
-Run the site locally with `pnpm site:dev`. The pipeline and the one-time setup (Sonar, npm Trusted Publishing, Pages, branch protection) are in [docs/SETUP.md](./docs/SETUP.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Released under the [MIT license](./LICENSE).

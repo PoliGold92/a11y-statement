@@ -1,24 +1,33 @@
 {
-  "name": "rosetta-template",
+  "name": "@poligold/a11y-statement",
   "private": true,
   "version": "0.0.0",
-  "description": "Framework-agnostic TypeScript library. Works with Angular, React, Vue, Svelte or vanilla JS.",
+  "description": "Turn axe-core results into an EN 301 549 clause mapping and an honest accessibility statement (AGID and EU formats). Framework-agnostic TypeScript.",
   "keywords": [
+    "accessibility",
+    "a11y",
+    "axe-core",
+    "wcag",
+    "wcag-2.2",
+    "en-301-549",
+    "eaa",
+    "european-accessibility-act",
+    "accessibility-statement",
+    "agid",
+    "dichiarazione-accessibilita",
     "framework-agnostic",
-    "typescript",
-    "angular",
-    "react"
+    "typescript"
   ],
   "license": "MIT",
-  "author": "",
+  "author": "PoliGold92",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/PoliGold92/rosetta.git"
+    "url": "git+https://github.com/PoliGold92/a11y-statement.git"
   },
   "bugs": {
-    "url": "https://github.com/PoliGold92/rosetta/issues"
+    "url": "https://github.com/PoliGold92/a11y-statement/issues"
   },
-  "homepage": "https://github.com/PoliGold92/rosetta#readme",
+  "homepage": "https://github.com/PoliGold92/a11y-statement#readme",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
