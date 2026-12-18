@@ -37,7 +37,8 @@ conformance.status; // 'unverified' until every clause has a manual result
 conformance.failing.map((c) => c.clause); // ['9.1.1.1']
 
 const statement = buildStatement(conformance, meta); // plain JSON data
-const html = renderHtml(statement, { document: true }); // accessible HTML page
+const html = renderHtml(statement, { document: true }); // accessible HTML page (EU layout)
+// Italian private operators: renderHtml(statement, { profile: 'agid', document: true })
 ```
 
 ## Why
@@ -49,7 +50,7 @@ const html = renderHtml(statement, { document: true }); // accessible HTML page
 - **Tiny and safe.** Zero runtime dependencies, side-effect free, SSR-safe, ESM and CommonJS with types.
 
 > [!IMPORTANT]
-> This library is **not legal advice** and is not affiliated with AgID or the European Commission. A clean automatic run is a starting point, never a certificate. The statement layout follows the EU model (Implementing Decision (EU) 2018/1523). The AGID layout and a legal and language review of the Italian text are still to come, see the [roadmap](#roadmap). Until then treat the Italian text as a draft.
+> This library is **not legal advice** and is not affiliated with AgID or the European Commission. A clean automatic run is a starting point, never a certificate. The statement layout follows the EU model (Implementing Decision (EU) 2018/1523). The AgID layout follows the published model for private operators (Allegato 1 to the AgID guidelines on accessibility). A legal and language review of the Italian text is still to come, see the [roadmap](#roadmap). Until then treat the Italian text as a draft.
 
 ## Install
 
@@ -175,9 +176,9 @@ Zero runtime dependencies. CI runs CodeQL, Semgrep and Trivy and blocks on high 
 
 - [x] 0.1: parse axe-core results, EN 301 549 clause catalog (v3.2.1, v4.1.1), mapping, evaluation, exemptions
 - [x] 0.2: statement model and JSON Schema, accessible HTML renderer for the EU layout (it, en), audit report
-- [ ] 0.2.x: AGID layout, once the official model for private operators is verified
-- [ ] 0.3: `<accessibility-statement>` Lit component (separate package), documentation site with playground
-- [ ] 0.4: input adapters for other scanners, statement diff, manual results from files
+- [x] 0.3: AgID layout for private operators (`profile: 'agid'`), follows Allegato 1 to the AgID guidelines
+- [ ] 0.4: `<accessibility-statement>` Lit component (separate package)
+- [ ] 0.5: input adapters for other scanners, statement diff, manual results from files
 - [ ] 1.0: stable API after a legal and language review of the texts
 
 ## Contributing and license

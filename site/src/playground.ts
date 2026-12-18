@@ -54,6 +54,13 @@ export function createPlayground(): HTMLElement {
             <option value="it">Italiano</option>
           </select>
         </div>
+        <div class="field">
+          <label for="pg-profile">Statement layout</label>
+          <select id="pg-profile">
+            <option value="eu">EU model (2018/1523)</option>
+            <option value="agid">AgID model (Italian)</option>
+          </select>
+        </div>
         <button type="button" class="btn btn-ghost" id="pg-example">Load the example</button>
         <button type="button" class="btn btn-primary" id="pg-download">Download HTML</button>
       </div>
@@ -64,6 +71,7 @@ export function createPlayground(): HTMLElement {
   const input = query<HTMLTextAreaElement>('#pg-input', root);
   const standard = query<HTMLSelectElement>('#pg-standard', root);
   const locale = query<HTMLSelectElement>('#pg-locale', root);
+  const profile = query<HTMLSelectElement>('#pg-profile', root);
   const out = query<HTMLElement>('#pg-out', root);
   const preview = query<HTMLIFrameElement>('#pg-preview', root);
   let lastHtml = '';
@@ -106,7 +114,10 @@ export function createPlayground(): HTMLElement {
       <p>Status: <strong>${escapeHtml(conformance.status)}</strong> · ${String(conformance.summary.fail)} failing, ${String(conformance.summary.unverified)} unverified of ${String(conformance.summary.total)} clauses.</p>
       ${failing === '' ? '' : `<ul class="pg-failing">${failing}</ul>`}
       <p class="pg-note">With axe-core results alone the status can never be "fully compliant": add manual checks to get there.</p>`;
-    lastHtml = renderHtml(statement, { document: true });
+    lastHtml = renderHtml(statement, {
+      document: true,
+      profile: profile.value === 'agid' ? 'agid' : 'eu',
+    });
     preview.srcdoc = lastHtml;
   };
 
@@ -114,6 +125,7 @@ export function createPlayground(): HTMLElement {
   input.addEventListener('input', run);
   standard.addEventListener('change', run);
   locale.addEventListener('change', run);
+  profile.addEventListener('change', run);
   query<HTMLButtonElement>('#pg-example', root).addEventListener('click', () => {
     input.value = EXAMPLE;
     run();

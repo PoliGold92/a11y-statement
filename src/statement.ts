@@ -17,6 +17,25 @@ export interface ScopeItem {
   readonly kind: 'website' | 'app';
 }
 
+/**
+ * Extra facts asked by AgID's model for private operators. Every field is optional and a missing
+ * one is simply left out of the AgID statement.
+ */
+export interface AgidInfo {
+  /** Date the website or app was first published, ISO 8601. */
+  readonly publishedOn?: string;
+  /** Whether usability tests were run. */
+  readonly usabilityTested?: boolean;
+  /** Content management system of the website, if one is used. */
+  readonly cms?: string;
+  /** Operating systems the mobile app is built for. */
+  readonly mobileOs?: readonly ('android' | 'ios')[];
+  /** Number of employees with disabilities. */
+  readonly employeesWithDisabilities?: number;
+  /** Number of workstations for employees with disabilities. */
+  readonly workstationsForEmployeesWithDisabilities?: number;
+}
+
 /** Facts about the organisation and the evaluation that the tests cannot know. */
 export interface StatementMeta {
   /** Name of the organisation that publishes the statement. */
@@ -34,6 +53,8 @@ export interface StatementMeta {
   /** Body to contact when the answer to a report is not satisfactory. */
   readonly enforcement: { readonly name: string; readonly url: string };
   readonly locale: Locale;
+  /** Extra facts for the AgID layout (`renderHtml(statement, { profile: 'agid' })`). */
+  readonly agid?: AgidInfo;
 }
 
 /** A clause that is not accessible, with the reason when one is known. */
@@ -63,6 +84,7 @@ export interface Statement {
   readonly preparedOn: string;
   readonly method: string;
   readonly lastReviewOn?: string;
+  readonly agid?: AgidInfo;
   readonly feedbackUrl: string;
   readonly contactEmail: string;
   readonly enforcement: { readonly name: string; readonly url: string };
@@ -163,7 +185,11 @@ export function buildStatement(conformance: Conformance, meta: StatementMeta): S
       manualChecks: conformance.summary.manualChecks,
     },
   };
-  return meta.lastReviewOn === undefined ? base : { ...base, lastReviewOn: meta.lastReviewOn };
+  return {
+    ...base,
+    ...(meta.lastReviewOn === undefined ? {} : { lastReviewOn: meta.lastReviewOn }),
+    ...(meta.agid === undefined ? {} : { agid: meta.agid }),
+  };
 }
 
 /** A problem found while validating a statement. */
@@ -204,6 +230,35 @@ function checkItems(value: unknown, path: string, errors: ValidationError[]): vo
       checkString(item[key], `${path}[${String(index)}].${key}`, errors);
     }
   });
+}
+
+function checkAgid(value: unknown, errors: ValidationError[]): void {
+  if (value === undefined) return;
+  if (!isRecord(value)) {
+    errors.push({ path: 'agid', message: 'Must be an object.' });
+    return;
+  }
+  for (const key of ['publishedOn', 'cms']) {
+    if (value[key] !== undefined && typeof value[key] !== 'string') {
+      errors.push({ path: `agid.${key}`, message: 'Must be a string.' });
+    }
+  }
+  if (value['usabilityTested'] !== undefined && typeof value['usabilityTested'] !== 'boolean') {
+    errors.push({ path: 'agid.usabilityTested', message: 'Must be true or false.' });
+  }
+  const os = value['mobileOs'];
+  if (os !== undefined && (!Array.isArray(os) || os.some((o) => o !== 'android' && o !== 'ios'))) {
+    errors.push({ path: 'agid.mobileOs', message: 'Must be a list of "android" or "ios".' });
+  }
+  for (const key of ['employeesWithDisabilities', 'workstationsForEmployeesWithDisabilities']) {
+    const count = value[key];
+    if (
+      count !== undefined &&
+      (typeof count !== 'number' || !Number.isInteger(count) || count < 0)
+    ) {
+      errors.push({ path: `agid.${key}`, message: 'Must be a whole number, zero or more.' });
+    }
+  }
 }
 
 /**
@@ -266,6 +321,7 @@ export function validateStatement(input: unknown): Result<Statement, readonly Va
     errors.push({ path: 'nonAccessible', message: 'Must be an object.' });
   }
   checkItems(input['unverified'], 'unverified', errors);
+  checkAgid(input['agid'], errors);
   if (!isRecord(input['summary'])) errors.push({ path: 'summary', message: 'Must be an object.' });
   return errors.length > 0 ? err(errors) : ok(input as unknown as Statement);
 }
@@ -333,6 +389,17 @@ export const statementJsonSchema: Readonly<Record<string, unknown>> = {
     preparedOn: { type: 'string' },
     method: { type: 'string' },
     lastReviewOn: { type: 'string' },
+    agid: {
+      type: 'object',
+      properties: {
+        publishedOn: { type: 'string' },
+        usabilityTested: { type: 'boolean' },
+        cms: { type: 'string' },
+        mobileOs: { type: 'array', items: { enum: ['android', 'ios'] } },
+        employeesWithDisabilities: { type: 'integer', minimum: 0 },
+        workstationsForEmployeesWithDisabilities: { type: 'integer', minimum: 0 },
+      },
+    },
     feedbackUrl: { type: 'string' },
     contactEmail: { type: 'string' },
     enforcement: {
