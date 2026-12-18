@@ -55,8 +55,18 @@ export const site = {
   ],
   demo: [
     {
+      code: 'parseAxeResults(await axe.run(page))',
+      out: 'ok: 38 findings read',
+      ok: true,
+    },
+    {
+      code: 'evaluate(mapToClauses(findings)).failing',
+      out: '9.1.1.1 Non-text Content',
+      ok: false,
+    },
+    {
       code: 'evaluate(mapToClauses(findings)).status',
-      out: '"unverified"',
+      out: '"unverified" until you add manual checks',
       ok: true,
     },
   ] as readonly DemoLine[],
@@ -71,6 +81,55 @@ export const site = {
     },
   ],
   examples: [
+    {
+      label: 'Angular',
+      language: 'ts',
+      file: 'accessibility-report.service.ts',
+      code: `import { Injectable } from '@angular/core';
+import { evaluate, mapToClauses, parseAxeResults, type Conformance } from '@poligold/a11y-statement';
+
+@Injectable({ providedIn: 'root' })
+export class AccessibilityReport {
+  summarize(axeResults: unknown): Conformance | undefined {
+    const parsed = parseAxeResults(axeResults);
+    return parsed.ok ? evaluate(mapToClauses(parsed.value)) : undefined;
+  }
+}`,
+    },
+    {
+      label: 'React',
+      language: 'tsx',
+      file: 'Status.tsx',
+      code: `import { useMemo } from 'react';
+import { evaluate, mapToClauses, parseAxeResults } from '@poligold/a11y-statement';
+
+export function Status({ axeResults }: { axeResults: unknown }) {
+  const status = useMemo(() => {
+    const parsed = parseAxeResults(axeResults);
+    return parsed.ok ? evaluate(mapToClauses(parsed.value)).status : 'invalid input';
+  }, [axeResults]);
+  return <p>Conformance: {status}</p>;
+}`,
+    },
+    {
+      label: 'Vue',
+      language: 'vue',
+      file: 'Status.vue',
+      code: `<script setup lang="ts">
+import { computed } from 'vue';
+import { evaluate, mapToClauses, parseAxeResults } from '@poligold/a11y-statement';
+
+const props = defineProps<{ axeResults: unknown }>();
+const status = computed(() => {
+  const parsed = parseAxeResults(props.axeResults);
+  return parsed.ok ? evaluate(mapToClauses(parsed.value)).status : 'invalid input';
+});
+</script>
+
+<template>
+  <p>Conformance: {{ status }}</p>
+</template>`,
+    },
     {
       label: 'Node.js',
       language: 'ts',
@@ -124,6 +183,24 @@ console.log(conformance.status, conformance.failing.map((c) => c.clause));`,
     {
       q: 'Is this legal advice?',
       a: 'No. It is not affiliated with AgID or the European Commission. Have a specialist review your statement.',
+    },
+  ],
+  guides: [
+    {
+      title: 'Generate the statement in CI',
+      text: 'Run axe-core with Playwright on your key pages, save the JSON, then call parseAxeResults, mapToClauses, evaluate, buildStatement and renderHtml in a small script. Commit or publish the HTML as your /accessibilita page on every release. Pass preparedOn from the build date so the output is reproducible.',
+    },
+    {
+      title: 'Add manual checks and exemptions',
+      text: 'axe-core covers only part of each criterion. Record what a person checked per clause (manual: { "9.1.4.3": { result: "pass", assessedOn: "2026-12-01" } }). Without a manual result for every clause the status stays "unverified" or "partially compliant". A failing clause can be declared with an exemption (disproportionate burden, out of scope, not yet fixed) but only with a written reason.',
+    },
+    {
+      title: 'Choose the standard edition',
+      text: 'EN 301 549 v4.1.1 (WCAG 2.2) is the default: 55 web clauses. Pass standard: "3.2.1" to mapToClauses for the 50 clauses of the previous edition (WCAG 2.1). The v4.1.1 citation in the EU Official Journal was expected for 22 January 2027.',
+    },
+    {
+      title: 'Know the limits',
+      text: 'This is not legal advice and is not affiliated with AgID or the European Commission. The statement follows the EU model of Implementing Decision (EU) 2018/1523. The AGID layout is not included yet, and the Italian text is a draft until it has been reviewed.',
     },
   ],
 } as const;

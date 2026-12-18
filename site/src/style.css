@@ -1060,3 +1060,49 @@ h3 {
   padding: 16px;
   text-align: center;
 }
+
+/* Playground details */
+.pg-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: 0.9rem/1.5 var(--mono);
+  resize: vertical;
+}
+
+.pg-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pg-result {
+  margin-top: 18px;
+}
+
+.pg-error {
+  color: var(--bad, #ff6b81);
+  font-weight: 650;
+}
+
+.pg-failing {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.pg-note {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.pg-preview {
+  width: 100%;
+  min-height: 420px;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+}
