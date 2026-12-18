@@ -20,7 +20,7 @@ export const site = {
   name: 'a11y-statement',
   packageName: '@poligold/a11y-statement',
   mainExport: 'evaluate',
-  version: '0.1',
+  version: '0.2',
   tagline: 'From axe-core results to an honest accessibility statement.',
   description:
     'Maps axe-core findings to the web clauses of EN 301 549 (WCAG 2.2 AA) and computes a conformance status that never claims more than the tests can prove. Pure TypeScript, zero dependencies, any framework.',
@@ -99,6 +99,16 @@ console.log(conformance.status, conformance.failing.map((c) => c.clause));`,
       name: 'evaluate(clauses, options?)',
       returns: 'Conformance',
       text: 'Combines automatic results, manual checks and exemptions into a status and per-clause states.',
+    },
+    {
+      name: 'buildStatement(conformance, meta)',
+      returns: 'Statement',
+      text: 'Builds the accessibility statement as plain JSON data.',
+    },
+    {
+      name: 'renderHtml(statement, options?)',
+      returns: 'string',
+      text: 'Renders accessible HTML in English or Italian, with every text escaped.',
     },
     {
       name: 'clauseCatalog(standard)',
